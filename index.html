@@ -93,7 +93,10 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 .acts button{padding:22px 8px;font-weight:600}
 .acts button:disabled{opacity:.35}
 #resume{padding:15px 28px}
-.hero{font-size:40px;line-height:1.1;letter-spacing:-.03em}
+.hero{font-size:48px;line-height:1.1;letter-spacing:-.03em;text-align:center}
+.set-h{font-size:18px;font-weight:600;color:var(--fg)}
+#pause{color:var(--fg)}
+#pause .i{width:28px;height:28px}
 .rules{display:flex;flex-direction:column;gap:14px;line-height:1.45}
 
 /* проверка слов */
@@ -145,9 +148,9 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 
 <section id="s7" class="screen">
   <h1>Настройки</h1>
-  <div class="mut">Количество очков</div>
+  <div class="set-h">Количество очков</div>
   <div class="seg" id="g-target" role="radiogroup" aria-label="Количество очков"></div>
-  <div class="mut" style="margin-top:6px">Время раунда</div>
+  <div class="set-h" style="margin-top:12px">Время раунда</div>
   <div class="seg" id="g-time" role="radiogroup" aria-label="Время раунда"></div>
   <div class="row"><span>Штраф за пропуск</span><button class="switch" id="penalty" role="switch" aria-checked="true" aria-label="Штраф за пропуск"></button></div>
   <div class="sp"></div>
@@ -369,7 +372,7 @@ function nextWord() {
 
 function renderRound() {
   const t = G.teams[G.cur];
-  $('rTeam').textContent = 'Ход команды ' + t.name;
+  $('rTeam').textContent = t.name;
   $('rSub').textContent = `Раунд ${G.round} · ${pts(t.score)}`;
   $('word').textContent = G.paused ? 'Пауза' : G.word;
   $('resume').hidden = !G.paused;
