@@ -1,14 +1,16 @@
 // Офлайн-кеш: отдаём из кеша сразу, в фоне (если есть интернет) обновляем.
 const CACHE = 'alias-v2';
+// Необязательные картинки инструкции: если файла нет, кеш не ломается.
+const HELP_IMGS = ['ios', 'android'].flatMap(o => [1, 2, 3].map(n => `./help/${o}-${n}.png`));
 const ASSETS = [
   './', './index.html', './words.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',
-  './icons/close.svg', './icons/refresh.svg', './icons/trash.svg', './icons/thumb-up.svg', './icons/thumb-down.svg', './icons/crown.svg', './icons/pause.svg',
+  './icons/close.svg', './icons/refresh.svg', './icons/trash.svg', './icons/thumb-up.svg', './icons/thumb-down.svg', './icons/crown.svg', './icons/pause.svg', './icons/info.svg',
   './fonts/inter-latin.woff2', './fonts/inter-cyrillic.woff2'
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS).then(() => Promise.allSettled(HELP_IMGS.map(u => c.add(u))))));
   self.skipWaiting();
 });
 

@@ -49,6 +49,7 @@ button:active{opacity:.7}
 .field .ico{right:4px}
 .i{display:inline-block;width:20px;height:20px;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
 .i-pause{-webkit-mask-image:url(icons/pause.svg);mask-image:url(icons/pause.svg)}
+.i-info{-webkit-mask-image:url(icons/info.svg);mask-image:url(icons/info.svg)}
 .i-close{-webkit-mask-image:url(icons/close.svg);mask-image:url(icons/close.svg)}
 .i-refresh{-webkit-mask-image:url(icons/refresh.svg);mask-image:url(icons/refresh.svg)}
 .i-trash{-webkit-mask-image:url(icons/trash.svg);mask-image:url(icons/trash.svg)}
@@ -97,6 +98,11 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 .set-h{font-size:18px;font-weight:600;color:var(--fg)}
 #pause{color:var(--fg)}
 #pause .i{width:28px;height:28px}
+.info{position:absolute;top:-6px;right:-10px}
+#s0{position:relative}
+.steps{display:flex;flex-direction:column;gap:20px}
+.step p{line-height:1.45}
+.step img{display:block;width:100%;margin-top:10px;border:1px solid var(--line);border-radius:16px}
 .rules{display:flex;flex-direction:column;gap:14px;line-height:1.45}
 
 /* проверка слов */
@@ -117,11 +123,20 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 <div id="app">
 
 <section id="s0" class="screen on">
+  <button class="exit info" id="infoBtn" aria-label="Как добавить на экран телефона"><i class="i i-info"></i></button>
   <div class="sp"></div>
   <h1 class="hero">Alias для дизайнеров</h1>
   <div class="sp"></div>
   <button class="pri" id="start">Играть</button>
   <button id="rulesBtn">Правила</button>
+</section>
+
+<section id="sH" class="screen">
+  <h1>Как добавить на экран</h1>
+  <div class="seg" id="h-os" role="radiogroup" aria-label="Телефон"></div>
+  <div class="steps" id="steps"></div>
+  <div class="sp"></div>
+  <button class="pri" id="backH">Назад</button>
 </section>
 
 <section id="sR" class="screen">
@@ -299,6 +314,31 @@ function initSetup(to) {
 
 $('start').onclick = () => show('s1');
 $('rulesBtn').onclick = () => show('sR');
+
+// Как добавить на экран телефона. Скриншоты кладутся в help/ с именами ios-1.png, android-2.png и т.д.
+const HELP = {
+  ios: ['Открой игру в&nbsp;Safari и&nbsp;нажми «Поделиться».', 'Выбери «На&nbsp;экран “Домой”».', 'Нажми «Добавить».'],
+  android: ['Открой игру в&nbsp;Chrome и&nbsp;нажми ⋮ в&nbsp;углу.', 'Выбери «Добавить на&nbsp;главный экран» или «Установить приложение».', 'Нажми «Добавить».']
+};
+let helpOs = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios' : 'android';
+function renderHelp() {
+  const g = $('h-os'); g.innerHTML = '';
+  [['ios', 'iPhone'], ['android', 'Android']].forEach(([v, label]) => {
+    const b = el('button', '', label); b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(helpOs === v));
+    b.onclick = () => { helpOs = v; renderHelp(); };
+    g.append(b);
+  });
+  const box = $('steps'); box.innerHTML = '';
+  HELP[helpOs].forEach((t, i) => {
+    const d = el('div', 'step'); const p = el('p'); p.innerHTML = (i + 1) + '. ' + t;
+    const im = new Image(); im.alt = ''; im.src = 'help/' + helpOs + '-' + (i + 1) + '.png'; im.onerror = () => im.remove();
+    d.append(p, im); box.append(d);
+  });
+}
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('infoBtn').hidden = true;
+$('infoBtn').onclick = () => { renderHelp(); show('sH'); };
+$('backH').onclick = () => show('s0');
 $('backR').onclick = () => show('s0');
 $('back1').onclick = () => show('s0');
 $('back7').onclick = () => show('s1');
