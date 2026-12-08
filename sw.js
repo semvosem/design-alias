@@ -1,9 +1,9 @@
 // Офлайн-кеш: отдаём из кеша сразу, в фоне (если есть интернет) обновляем.
-const CACHE = 'alias-v1';
+const CACHE = 'alias-v2';
 const ASSETS = [
   './', './index.html', './words.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',
-  './icons/close.svg', './icons/refresh.svg', './icons/trash.svg', './icons/thumb-up.svg', './icons/thumb-down.svg', './icons/crown.svg',
+  './icons/close.svg', './icons/refresh.svg', './icons/trash.svg', './icons/thumb-up.svg', './icons/thumb-down.svg', './icons/crown.svg', './icons/pause.svg',
   './fonts/inter-latin.woff2', './fonts/inter-cyrillic.woff2'
 ];
 

@@ -48,6 +48,7 @@ button:active{opacity:.7}
 .field.has .x{visibility:visible}
 .field .ico{right:4px}
 .i{display:inline-block;width:20px;height:20px;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.i-pause{-webkit-mask-image:url(icons/pause.svg);mask-image:url(icons/pause.svg)}
 .i-close{-webkit-mask-image:url(icons/close.svg);mask-image:url(icons/close.svg)}
 .i-refresh{-webkit-mask-image:url(icons/refresh.svg);mask-image:url(icons/refresh.svg)}
 .i-trash{-webkit-mask-image:url(icons/trash.svg);mask-image:url(icons/trash.svg)}
@@ -84,10 +85,17 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 /* раунд */
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .clock{font-size:20px;font-weight:600;padding-top:2px}
-.card{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);border-radius:20px;padding:24px;min-height:240px}
+.top-r{display:flex;align-items:center;gap:2px;flex:none}
+#pause{margin-right:0}
+.exit{border:0;background:none;color:var(--mut);width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;margin-right:-10px}
+.card{flex:1;display:flex;flex-direction:column;gap:24px;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);border-radius:20px;padding:24px;min-height:240px}
 .word{font-size:clamp(28px,9vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.15;overflow-wrap:break-word;hyphens:auto}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .acts button{padding:22px 8px;font-weight:600}
+.acts button:disabled{opacity:.35}
+#resume{padding:15px 28px}
+.hero{font-size:40px;line-height:1.1;letter-spacing:-.03em}
+.rules{display:flex;flex-direction:column;gap:14px;line-height:1.45}
 
 /* проверка слов */
 #s5{height:calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:0}
@@ -106,21 +114,47 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 <body>
 <div id="app">
 
-<section id="s1" class="screen on">
-  <h1>Alias для дизайнеров</h1>
-  <h2>Названия команд</h2>
+<section id="s0" class="screen on">
+  <div class="sp"></div>
+  <h1 class="hero">Alias для дизайнеров</h1>
+  <div class="sp"></div>
+  <button class="pri" id="start">Играть</button>
+  <button id="rulesBtn">Правила</button>
+</section>
+
+<section id="sR" class="screen">
+  <h1>Правила</h1>
+  <div class="rules">
+    <p>Команды ходят по очереди. В свой ход команда играет раунд на время.</p>
+    <p>Один игрок объясняет слово с карточки, остальные угадывают. Однокоренные слова и перевод называть нельзя.</p>
+    <p>«Отгадали» даёт 1 очко. «Пропустить» отнимает 1 очко, если штраф включён в настройках.</p>
+    <p>Когда время вышло, команда проверяет слова и поправляет случайные нажатия через 👍 и 👎. Слово, которое висело на карточке в конце раунда, попадает в проверку с 👎.</p>
+    <p>Игра идёт до лимита очков. Победу считают после полного круга, чтобы у всех команд было поровну ходов. Если на лимите ничья, играется ещё круг.</p>
+    <p>Пауза останавливает таймер и прячет слово.</p>
+  </div>
+  <div class="sp"></div>
+  <button class="pri" id="backR">Назад</button>
+</section>
+
+<section id="s1" class="screen">
+  <h1>Названия команд</h1>
   <div id="teams" class="list"></div>
   <button id="add">Добавить команду</button>
+  <div class="sp"></div>
+  <button class="pri" id="next">Далее</button>
+  <button class="link" id="back1">Назад</button>
+</section>
 
-  <h2>Настройки</h2>
+<section id="s7" class="screen">
+  <h1>Настройки</h1>
   <div class="mut">Количество очков</div>
   <div class="seg" id="g-target" role="radiogroup" aria-label="Количество очков"></div>
   <div class="mut" style="margin-top:6px">Время раунда</div>
   <div class="seg" id="g-time" role="radiogroup" aria-label="Время раунда"></div>
   <div class="row"><span>Штраф за пропуск</span><button class="switch" id="penalty" role="switch" aria-checked="true" aria-label="Штраф за пропуск"></button></div>
-
   <div class="sp"></div>
-  <button class="pri" id="next">Далее</button>
+  <button class="pri" id="play">Играть</button>
+  <button class="link" id="back7">Назад</button>
 </section>
 
 <section id="s2" class="screen">
@@ -134,9 +168,9 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 </section>
 
 <section id="s3" class="screen">
-  <div class="top"><h1 id="rTeam"></h1><span class="clock tabular" id="clock"></span></div>
+  <div class="top"><h1 id="rTeam"></h1><div class="top-r"><span class="clock tabular" id="clock"></span><button class="exit" id="pause" aria-label="Пауза"><i class="i i-pause"></i></button><button class="exit" id="exit" aria-label="Выйти из игры"><i class="i i-close"></i></button></div></div>
   <div class="sub tabular" id="rSub"></div>
-  <div class="card"><div class="word" id="word"></div></div>
+  <div class="card"><div class="word" id="word"></div><button class="pri" id="resume" hidden>Продолжить</button></div>
   <div class="acts">
     <button id="skip">Пропустить</button>
     <button class="pri" id="hit">Отгадали</button>
@@ -178,7 +212,7 @@ const $ = id => document.getElementById(id);
 const KEY = 'alias-state-v1';
 const MAX_TEAMS = 9;
 const TARGETS = [[10,'10'],[20,'20'],[30,'30'],[40,'40']];
-const TIMES = [[30,'30 сек'],[60,'1 минута'],[120,'2 минуты'],[300,'5 минут']];
+const TIMES = [[30,'30 сек'],[60,'1 мин'],[90,'1,5 мин'],[120,'2 мин']];
 const WORD_LIST = [...new Set(WORDS)];
 
 let G = null;            // состояние игры
@@ -254,13 +288,19 @@ function seg(id, list, key) {
   });
 }
 
-function initSetup() {
+function initSetup(to) {
   names = [];
   names.push(pickName(names)); names.push(pickName(names));
   renderTeams(); seg('g-target', TARGETS, 'target'); seg('g-time', TIMES, 'time');
   $('penalty').setAttribute('aria-checked', String(opts.penalty));
-  show('s1');
+  show(to || 's1');
 }
+
+$('start').onclick = () => show('s1');
+$('rulesBtn').onclick = () => show('sR');
+$('backR').onclick = () => show('s0');
+$('back1').onclick = () => show('s0');
+$('back7').onclick = () => show('s1');
 
 $('add').onclick = () => { if (names.length < MAX_TEAMS) { names.push(pickName(names)); renderTeams(); } };
 $('penalty').onclick = () => { opts.penalty = !opts.penalty; $('penalty').setAttribute('aria-checked', String(opts.penalty)); };
@@ -280,7 +320,11 @@ $('next').onclick = () => {
     while (final.some(f => norm(f) === norm(name))) name = `${base} ${k++}`;
     final.push(name);
   });
-  G = { screen: 's2', teams: final.map(name => ({ name, score: 0 })), target: opts.target, time: opts.time,
+  names = final; renderTeams(); show('s7');
+};
+
+$('play').onclick = () => {
+  G = { screen: 's2', teams: names.map(name => ({ name, score: 0 })), target: opts.target, time: opts.time,
         penalty: opts.penalty, round: 1, cur: 0, used: [], word: null, endAt: null, log: [], last: null };
   save(); renderTurn();
 };
@@ -300,11 +344,23 @@ function renderTurn() {
 }
 
 $('go').onclick = () => {
-  G.log = []; G.word = nextWord(); G.endAt = Date.now() + G.time * 1000; G.screen = 's3'; save();
+  G.log = []; G.paused = false; G.word = nextWord(); G.endAt = Date.now() + G.time * 1000; G.screen = 's3'; save();
   renderRound(); startTimer(); lock();
 };
 const askReset = () => { if (confirm('Начать новую игру? Текущий счёт пропадёт.')) newGame(); };
 $('reset').onclick = askReset; $('reset2').onclick = askReset;
+
+/* выход из игры во время раунда: назад к командам, названия и настройки остаются */
+function backToSetup() {
+  clearInterval(timer); unlock();
+  names = G.teams.map(t => t.name);
+  opts = { target: G.target, time: TIMES.some(t => t[0] === G.time) ? G.time : 60, penalty: G.penalty };
+  G = null; save();
+  renderTeams(); seg('g-target', TARGETS, 'target'); seg('g-time', TIMES, 'time');
+  $('penalty').setAttribute('aria-checked', String(opts.penalty));
+  show('s1');
+}
+$('exit').onclick = () => { if (confirm('Выйти из игры? Счёт и текущий раунд пропадут, названия команд и настройки останутся.')) backToSetup(); };
 
 /* ---------- игровой экран ---------- */
 function nextWord() {
@@ -317,11 +373,14 @@ function renderRound() {
   const t = G.teams[G.cur];
   $('rTeam').textContent = 'Ход команды ' + t.name;
   $('rSub').textContent = `Раунд ${G.round} · ${pts(t.score)}`;
-  $('word').textContent = G.word;
+  $('word').textContent = G.paused ? 'Пауза' : G.word;
+  $('resume').hidden = !G.paused;
+  $('pause').style.visibility = G.paused ? 'hidden' : 'visible';
+  $('hit').disabled = $('skip').disabled = !!G.paused;
   tick(); show('s3');
 }
 
-function left() { return Math.max(0, Math.ceil((G.endAt - Date.now()) / 1000)); }
+function left() { return G.paused ? Math.ceil(G.remain / 1000) : Math.max(0, Math.ceil((G.endAt - Date.now()) / 1000)); }
 function tick() { $('clock').textContent = fmt(left()); }
 
 function startTimer() {
@@ -330,11 +389,21 @@ function startTimer() {
 }
 
 function answer(ok) {
-  if (!G || G.screen !== 's3' || left() <= 0) return;
+  if (!G || G.screen !== 's3' || G.paused || left() <= 0) return;
   const r = { w: G.word, ok };
   G.log.push(r); G.teams[G.cur].score += entryVal(r);
   G.word = nextWord(); save(); renderRound();
 }
+$('pause').onclick = () => {
+  if (!G || G.screen !== 's3' || G.paused || left() <= 0) return;
+  G.remain = Math.max(0, G.endAt - Date.now()); G.endAt = null; G.paused = true;
+  clearInterval(timer); unlock(); save(); renderRound();
+};
+$('resume').onclick = () => {
+  if (!G || !G.paused) return;
+  G.endAt = Date.now() + G.remain; G.remain = null; G.paused = false;
+  save(); renderRound(); startTimer(); lock();
+};
 $('hit').onclick = () => answer(true);
 $('skip').onclick = () => answer(false);
 
@@ -343,7 +412,7 @@ function endRound() {
   G.log = G.log || [];
   // слово, которое висело на карточке в конце времени: по умолчанию 👎, дальше решают игроки
   if (G.word) G.log.push({ w: G.word, ok: false });
-  G.endAt = null; G.word = null;
+  G.endAt = null; G.word = null; G.paused = false; G.remain = null;
   G.screen = 's5'; save(); renderReview();
 }
 
@@ -401,7 +470,7 @@ $('cont').onclick = renderTurn;
 /* не даём экрану гаснуть во время раунда */
 async function lock() { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
 function unlock() { try { wake && wake.release(); } catch (e) {} wake = null; }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && G && G.screen === 's3') { tick(); lock(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && G && G.screen === 's3' && !G.paused) { tick(); lock(); } });
 
 /* ---------- финал ---------- */
 function renderWin() {
@@ -434,13 +503,14 @@ const saved = load();
 if (saved && saved.teams && saved.screen) {
   G = saved;
   if (G.screen === 's3') {
-    if (G.endAt && G.endAt > Date.now()) { renderRound(); startTimer(); lock(); } else endRound();
+    if (G.paused) renderRound();
+    else if (G.endAt && G.endAt > Date.now()) { renderRound(); startTimer(); lock(); } else endRound();
   } else if (G.screen === 's5') renderReview();
   else if (G.screen === 's4') renderWin();
   else if (G.screen === 's6' && G.last) renderBoard();
   else renderTurn();
   initSetupSilent();
-} else initSetup();
+} else initSetup('s0');
 
 function initSetupSilent() { names = [pickName([])]; names.push(pickName(names)); renderTeams(); seg('g-target', TARGETS, 'target'); seg('g-time', TIMES, 'time'); }
 
