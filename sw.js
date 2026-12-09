@@ -5,7 +5,7 @@ const HELP_IMGS = ['ios', 'android'].flatMap(o => [1, 2, 3].map(n => `./help/${o
 const ASSETS = [
   './', './index.html', './words.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',
-  './icons/close.svg', './icons/refresh.svg', './icons/trash.svg', './icons/thumb-up.svg', './icons/thumb-down.svg', './icons/crown.svg', './icons/pause.svg', './icons/info.svg',
+  './icons/close.svg', './icons/refresh.svg', './icons/trash.svg', './icons/thumb-up.svg', './icons/thumb-down.svg', './icons/crown.svg', './icons/pause.svg', './icons/info.svg', './icons/play.svg',
   './fonts/inter-latin.woff2', './fonts/inter-cyrillic.woff2'
 ];
 

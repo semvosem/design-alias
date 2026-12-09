@@ -48,6 +48,7 @@ button:active{opacity:.7}
 .field.has .x{visibility:visible}
 .field .ico{right:4px}
 .i{display:inline-block;width:20px;height:20px;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.i-play{-webkit-mask-image:url(icons/play.svg);mask-image:url(icons/play.svg)}
 .i-pause{-webkit-mask-image:url(icons/pause.svg);mask-image:url(icons/pause.svg)}
 .i-info{-webkit-mask-image:url(icons/info.svg);mask-image:url(icons/info.svg)}
 .i-close{-webkit-mask-image:url(icons/close.svg);mask-image:url(icons/close.svg)}
@@ -84,7 +85,8 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 
 /* раунд */
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.clock{font-size:20px;font-weight:600;padding-top:2px}
+.clock{font-size:20px;font-weight:600;line-height:40px}
+#rTeam{margin-top:5.6px}
 .top-r{display:flex;align-items:center;gap:2px;flex:none}
 #pause{margin-right:0}
 .exit{border:0;background:none;color:var(--mut);width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;margin-right:-10px}
@@ -98,6 +100,7 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 .set-h{font-size:18px;font-weight:600;color:var(--fg)}
 #pause{color:var(--fg)}
 #pause .i{width:28px;height:28px}
+.info .i{width:28px;height:28px}
 .info{position:absolute;top:-6px;right:-10px}
 #s0{position:relative}
 .steps{display:flex;flex-direction:column;gap:20px}
@@ -202,7 +205,7 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 </section>
 
 <section id="s6" class="screen">
-  <h1>Подсчёт очков</h1>
+  <h1>Счёт</h1>
   <div class="sub tabular" id="bSub"></div>
   <div id="board" class="list"></div>
   <div class="sp"></div>
@@ -416,7 +419,8 @@ function renderRound() {
   $('rSub').textContent = `Раунд ${G.round} · ${pts(t.score)}`;
   $('word').textContent = G.paused ? 'Пауза' : G.word;
   $('resume').hidden = !G.paused;
-  $('pause').style.visibility = G.paused ? 'hidden' : 'visible';
+  $('pause').firstElementChild.className = 'i i-' + (G.paused ? 'play' : 'pause');
+  $('pause').setAttribute('aria-label', G.paused ? 'Продолжить' : 'Пауза');
   $('hit').disabled = $('skip').disabled = !!G.paused;
   tick(); show('s3');
 }
@@ -436,7 +440,8 @@ function answer(ok) {
   G.word = nextWord(); save(); renderRound();
 }
 $('pause').onclick = () => {
-  if (!G || G.screen !== 's3' || G.paused || left() <= 0) return;
+  if (G && G.paused) return $('resume').onclick();
+  if (!G || G.screen !== 's3' || left() <= 0) return;
   G.remain = Math.max(0, G.endAt - Date.now()); G.endAt = null; G.paused = true;
   clearInterval(timer); unlock(); save(); renderRound();
 };
@@ -495,7 +500,7 @@ $('done').onclick = () => {
 
 /* ---------- промежуточный счёт ---------- */
 function renderBoard() {
-  $('bSub').textContent = `Раунд ${G.last.round} · Команда «${G.last.name}»`;
+  $('bSub').textContent = `Раунд ${G.last.round}`;
   const b = $('board'); b.innerHTML = '';
   const s = sorted();
   s.forEach((t, i) => {
