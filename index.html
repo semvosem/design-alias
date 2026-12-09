@@ -102,6 +102,7 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 #pause .i{width:28px;height:28px}
 .info .i{width:28px;height:28px}
 .info{position:absolute;top:-6px;right:-10px}
+.exit[hidden]{display:none}
 #s0{position:relative}
 .steps{display:flex;flex-direction:column;gap:20px}
 .step p{line-height:1.45}
@@ -136,7 +137,6 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 
 <section id="sH" class="screen">
   <h1>Как добавить на экран</h1>
-  <div class="seg" id="h-os" role="radiogroup" aria-label="Телефон"></div>
   <div class="steps" id="steps"></div>
   <div class="sp"></div>
   <button class="pri" id="backH">Назад</button>
@@ -318,28 +318,17 @@ function initSetup(to) {
 $('start').onclick = () => show('s1');
 $('rulesBtn').onclick = () => show('sR');
 
-// Как добавить на экран телефона. Скриншоты кладутся в help/ с именами ios-1.png, android-2.png и т.д.
-const HELP = {
-  ios: ['Открой игру в&nbsp;Safari и&nbsp;нажми «Поделиться».', 'Выбери «На&nbsp;экран “Домой”».', 'Нажми «Добавить».'],
-  android: ['Открой игру в&nbsp;Chrome и&nbsp;нажми ⋮ в&nbsp;углу.', 'Выбери «Добавить на&nbsp;главный экран» или «Установить приложение».', 'Нажми «Добавить».']
-};
-let helpOs = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios' : 'android';
+// Как добавить на экран телефона (iPhone). Скриншоты кладутся в help/ с именами ios-1.png, ios-2.png, ios-3.png.
+const HELP = ['Открой игру в&nbsp;Safari и&nbsp;нажми «Поделиться».', 'Выбери «На&nbsp;экран “Домой”».', 'Нажми «Добавить».'];
 function renderHelp() {
-  const g = $('h-os'); g.innerHTML = '';
-  [['ios', 'iPhone'], ['android', 'Android']].forEach(([v, label]) => {
-    const b = el('button', '', label); b.setAttribute('role', 'radio');
-    b.setAttribute('aria-checked', String(helpOs === v));
-    b.onclick = () => { helpOs = v; renderHelp(); };
-    g.append(b);
-  });
   const box = $('steps'); box.innerHTML = '';
-  HELP[helpOs].forEach((t, i) => {
+  HELP.forEach((t, i) => {
     const d = el('div', 'step'); const p = el('p'); p.innerHTML = (i + 1) + '. ' + t;
-    const im = new Image(); im.alt = ''; im.src = 'help/' + helpOs + '-' + (i + 1) + '.png'; im.onerror = () => im.remove();
+    const im = new Image(); im.alt = ''; im.src = 'help/ios-' + (i + 1) + '.png'; im.onerror = () => im.remove();
     d.append(p, im); box.append(d);
   });
 }
-if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('infoBtn').hidden = true;
+if (!/iPhone|iPad|iPod/.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('infoBtn').hidden = true;
 $('infoBtn').onclick = () => { renderHelp(); show('sH'); };
 $('backH').onclick = () => show('s0');
 $('backR').onclick = () => show('s0');

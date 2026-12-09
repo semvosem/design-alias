@@ -1,7 +1,7 @@
 // Офлайн-кеш: отдаём из кеша сразу, в фоне (если есть интернет) обновляем.
 const CACHE = 'alias-v2';
 // Необязательные картинки инструкции: если файла нет, кеш не ломается.
-const HELP_IMGS = ['ios', 'android'].flatMap(o => [1, 2, 3].map(n => `./help/${o}-${n}.png`));
+const HELP_IMGS = [1, 2, 3].map(n => `./help/ios-${n}.png`);
 const ASSETS = [
   './', './index.html', './words.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',
