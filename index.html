@@ -101,7 +101,7 @@ h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 #pause{color:var(--fg)}
 #pause .i{width:28px;height:28px}
 .info .i{width:28px;height:28px}
-.info{position:absolute;top:-6px;right:-10px}
+.info{position:absolute;top:-6px;right:0}
 .exit[hidden]{display:none}
 #s0{position:relative}
 .steps{display:flex;flex-direction:column;gap:20px}
@@ -318,7 +318,7 @@ function initSetup(to) {
 $('start').onclick = () => show('s1');
 $('rulesBtn').onclick = () => show('sR');
 
-// Как добавить на экран телефона (iPhone). Скриншоты кладутся в help/ с именами ios-1.png, ios-2.png, ios-3.png.
+// Как добавить на экран телефона (iPhone); (i) скрыт, если игра уже запущена с иконки. Скриншоты кладутся в help/ с именами ios-1.png, ios-2.png, ios-3.png.
 const HELP = ['Открой игру в&nbsp;Safari и&nbsp;нажми «Поделиться».', 'Выбери «На&nbsp;экран “Домой”».', 'Нажми «Добавить».'];
 function renderHelp() {
   const box = $('steps'); box.innerHTML = '';
@@ -328,7 +328,7 @@ function renderHelp() {
     d.append(p, im); box.append(d);
   });
 }
-if (!/iPhone|iPad|iPod/.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('infoBtn').hidden = true;
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('infoBtn').hidden = true;
 $('infoBtn').onclick = () => { renderHelp(); show('sH'); };
 $('backH').onclick = () => show('s0');
 $('backR').onclick = () => show('s0');
